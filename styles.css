@@ -219,7 +219,7 @@ main {
 }
 
 /* Images must be a whole number of lines tall or everything below drifts */
-#now img {
+#now img:not(.doodle) {
     display: block;
     width: auto;
     max-width: 100%;
@@ -439,7 +439,7 @@ main > section:not(#catchphrase) {
         padding-inline-start: 0;
     }
 
-    #now img {
+    #now img:not(.doodle) {
         height: calc(var(--rule) * 6);
         object-position: left;
     }
@@ -451,7 +451,7 @@ main > section:not(#catchphrase) {
 footer {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     box-sizing: border-box;
     height: var(--top);
     color: #777;
@@ -459,10 +459,11 @@ footer {
     text-align: center;
 }
 
-/* Centred under the text column (not the whole screen), with normal line
-   spacing if it wraps on a phone */
+/* Centred across the whole page right of the margin line (the doodles
+   fill the space beside the text), with normal line spacing if it wraps
+   on a phone */
 footer p {
-    width: min(100%, var(--content));
+    width: 100%;
     min-height: 0;
     line-height: 1.4;
 }
@@ -559,5 +560,44 @@ dialog::backdrop {
 
     dialog figure img {
         max-height: 45dvh;
+    }
+}
+
+/* Hand-drawn doodles in the empty space right of the text. Only on screens
+   wide enough to have that space (1300px+); hidden everywhere else.
+   --w width, --dy offset from the top of its section, --rot tilt,
+   --dx nudge left/right from the centre of the empty space. */
+main > section,
+.project,
+.experience-item,
+.education-item {
+    position: relative;
+}
+
+.doodle {
+    /* Width of the empty space to the right of the text */
+    --gutter: calc(100vw - var(--margin) - 2.5rem - 100%);
+    /* Never wider than that space, so it can't touch the text */
+    --size: min(var(--w), var(--gutter) - 2rem);
+    display: none;
+    position: absolute;
+    /* Vertically centred on its section or entry */
+    top: calc(50% + var(--dy, 0px));
+    translate: 0 -50%;
+    /* --x shifts it across the empty space: -1 = far left, 0 = centre,
+       1 = far right. It's a share of the free room, so it never runs
+       into the text or off the screen. */
+    left: calc(100% + var(--gutter) / 2 - var(--size) / 2
+               + var(--x, 0) * (var(--gutter) - var(--size) - 2rem) / 2);
+    width: var(--size);
+    height: auto;
+    max-height: none;
+    rotate: var(--rot, 0deg);
+    pointer-events: none;
+}
+
+@media screen and (min-width: 1300px) {
+    .doodle {
+        display: block;
     }
 }
